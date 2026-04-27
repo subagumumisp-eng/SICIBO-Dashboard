@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saldo Cuti – Inspektorat Bojonegoro</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:        #f0f4ff;
+  --bg2:       #e6ecfa;
+  --white:     #ffffff;
+  --surface2:  #f7f9ff;
+  --border:    #dde3f5;
+  --shadow:    0 2px 16px rgba(79,106,210,0.10);
+  --shadow-lg: 0 8px 40px rgba(79,106,210,0.16);
+  --blue:      #3b5bdb;
+  --blue-lt:   #dbe4ff;
+  --teal:      #0ca678;
+  --teal-lt:   #c3fae8;
+  --orange:    #f76707;
+  --orange-lt: #ffe8cc;
+  --red:       #e03131;
+  --red-lt:    #ffe3e3;
+  --text:      #1a1f36;
+  --text2:     #4a5568;
+  --text3:     #8898aa;
+  --text4:     #bcc3d6;
+  --radius:    14px;
+  --radius-lg: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+/* HEADER */
+.header {
+  background: linear-gradient(135deg, #3b5bdb 0%, #4c6ef5 60%, #5c7cfa 100%);
+  padding: 0 24px; height: 64px;
+  display: flex; align-items: center; gap: 14px;
+  position: sticky; top: 0; z-index: 200;
+  box-shadow: 0 4px 20px rgba(59,91,219,0.30);
+}
+.h-logo {
+  width: 38px; height: 38px; background: rgba(255,255,255,0.20);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.30);
+}
+.h-text { flex: 1; min-width: 0; }
+.h-text h1 { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.h-text p { font-size: 11px; color: rgba(255,255,255,0.75); margin-top: 1px; }
+.h-chip { background: rgba(255,255,255,0.20); border: 1.5px solid rgba(255,255,255,0.30); color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; flex-shrink: 0; font-family: 'JetBrains Mono', monospace; }
+
+/* CONTAINER */
+.container { max-width: 1280px; margin: 0 auto; padding: 24px 20px 40px; }
+
+/* STATS */
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+.stat-card {
+  background: var(--white); border-radius: var(--radius); padding: 18px 20px 16px;
+  box-shadow: var(--shadow); border: 1.5px solid var(--border);
+  position: relative; overflow: hidden; transition: transform .18s, box-shadow .18s; cursor: default;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+.stat-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-bottom: 12px; }
+.s-blue .stat-icon  { background: var(--blue-lt); }
+.s-teal .stat-icon  { background: var(--teal-lt); }
+.s-orange .stat-icon{ background: var(--orange-lt); }
+.s-red .stat-icon   { background: var(--red-lt); }
+.stat-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.stat-value { font-size: 34px; font-weight: 800; font-family: 'JetBrains Mono', monospace; letter-spacing: -1.5px; line-height: 1; }
+.s-blue .stat-value   { color: var(--blue); }
+.s-teal .stat-value   { color: var(--teal); }
+.s-orange .stat-value { color: var(--orange); }
+.s-red .stat-value    { color: var(--red); }
+.stat-sub { font-size: 11px; color: var(--text3); margin-top: 5px; }
+.stat-card::after { content: attr(data-icon); position: absolute; right: -4px; bottom: -8px; font-size: 64px; opacity: 0.06; pointer-events: none; line-height: 1; }
+
+/* LAYOUT */
+.main-layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+
+/* PANEL */
+.panel { background: var(--white); border-radius: var(--radius-lg); border: 1.5px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+.panel-head { padding: 16px 20px; display: flex; align-items: center; gap: 10px; border-bottom: 1.5px solid var(--border); background: var(--surface2); }
+.ph-icon { width: 30px; height: 30px; background: var(--blue-lt); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+.panel-head h2 { font-size: 14px; font-weight: 700; flex: 1; color: var(--text); }
+.count-chip { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; background: var(--blue-lt); color: var(--blue); border-radius: 20px; padding: 3px 10px; }
+
+/* CONTROLS */
+.controls { padding: 14px 16px; border-bottom: 1.5px solid var(--border); display: flex; gap: 8px; flex-wrap: wrap; background: #fafbff; }
+.search-box { position: relative; flex: 1; min-width: 180px; }
+.search-box svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text3); pointer-events: none; }
+.search-box input { width: 100%; padding: 10px 12px 10px 36px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--white); font-size: 13px; font-family: 'Sora', sans-serif; color: var(--text); outline: none; transition: border-color .15s, box-shadow .15s; }
+.search-box input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,91,219,0.12); }
+.search-box input::placeholder { color: var(--text4); }
+.sort-btn { padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--white); font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 600; color: var(--text2); cursor: pointer; transition: all .15s; white-space: nowrap; }
+.sort-btn:hover, .sort-btn.active { border-color: var(--blue); color: var(--blue); background: var(--blue-lt); }
+
+/* TABLE */
+.table-scroll { overflow-x: auto; max-height: 560px; overflow-y: auto; }
+table { width: 100%; border-collapse: collapse; }
+thead { position: sticky; top: 0; z-index: 5; }
+th { background: #f3f5ff; border-bottom: 2px solid var(--border); padding: 11px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text3); text-align: left; white-space: nowrap; cursor: pointer; user-select: none; }
+th:hover { color: var(--blue); }
+tbody tr { border-bottom: 1px solid #f0f2fc; cursor: pointer; transition: background .12s; }
+tbody tr:hover { background: #f5f7ff; }
+tbody tr.sel { background: #eef1ff; }
+td { padding: 12px 14px; font-size: 13px; vertical-align: middle; }
+.td-no { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text4); width: 36px; }
+.td-name { font-weight: 600; color: var(--text); max-width: 200px; }
+.td-jab { color: var(--text3); font-size: 12px; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-num { text-align: center; }
+
+/* PILLS */
+.pill { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 24px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; }
+.p-full { background: var(--teal-lt);   color: var(--teal); }
+.p-mid  { background: var(--orange-lt); color: var(--orange); }
+.p-low  { background: var(--red-lt);    color: var(--red); }
+.p-zero { background: #f0f2f5;          color: var(--text4); }
+.total-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 42px; height: 28px; border-radius: 8px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; padding: 0 8px; }
+.tp-high { background: #d3f9d8; color: #2f9e44; border: 1px solid #b2f2bb; }
+.tp-mid  { background: var(--blue-lt); color: var(--blue); border: 1px solid #bac8ff; }
+.tp-low  { background: var(--orange-lt); color: var(--orange); border: 1px solid #ffd8a8; }
+.tp-zero { background: #f0f2f5; color: var(--text4); border: 1px solid var(--border); }
+
+/* PAGINATION */
+.pagination { padding: 12px 16px; border-top: 1.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; background: #fafbff; }
+.pg-info { font-size: 12px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.pg-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+.pg-btn { background: var(--white); border: 1.5px solid var(--border); border-radius: 7px; padding: 6px 11px; font-family: 'Sora', sans-serif; font-size: 12px; font-weight: 600; color: var(--text2); cursor: pointer; transition: all .14s; min-width: 34px; min-height: 34px; display: flex; align-items: center; justify-content: center; }
+.pg-btn:hover:not(:disabled) { border-color: var(--blue); color: var(--blue); background: var(--blue-lt); }
+.pg-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+.pg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* MOBILE CARDS */
+.mobile-cards { display: none; }
+.mc { padding: 16px; border-bottom: 1px solid #f0f2fc; cursor: pointer; transition: background .12s; -webkit-tap-highlight-color: transparent; }
+.mc:active, .mc.sel { background: #eef1ff; }
+.mc.sel { border-left: 3px solid var(--blue); }
+.mc-row1 { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.mc-name { font-size: 13px; font-weight: 700; color: var(--text); line-height: 1.3; flex: 1; }
+.mc-jab { font-size: 11px; color: var(--text3); margin-bottom: 10px; line-height: 1.4; }
+.mc-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.mc-pill-item { display: flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 8px; padding: 6px 12px; min-width: 64px; }
+.mc-pill-lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text3); }
+.mc-pill-val { font-family: 'JetBrains Mono', monospace; font-size: 15px; font-weight: 700; }
+.mc-pill-val.c-teal   { color: var(--teal); }
+.mc-pill-val.c-orange { color: var(--orange); }
+.mc-pill-val.c-red    { color: var(--red); }
+.mc-pill-val.c-dim    { color: var(--text4); }
+
+/* SIDEBAR */
+.detail-sidebar { display: flex; flex-direction: column; gap: 14px; }
+.detail-empty { padding: 40px 20px; text-align: center; color: var(--text3); }
+.detail-empty .de-icon { font-size: 36px; margin-bottom: 10px; }
+.detail-empty p { font-size: 13px; line-height: 1.5; }
+.detail-body { padding: 18px; }
+.d-name { font-size: 15px; font-weight: 800; color: var(--text); line-height: 1.3; margin-bottom: 3px; }
+.d-nip { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--text3); margin-bottom: 8px; }
+.d-jab { display: inline-block; font-size: 11px; font-weight: 600; background: var(--blue-lt); color: var(--blue); border-radius: 6px; padding: 4px 10px; margin-bottom: 18px; line-height: 1.4; }
+.d-bars { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+.d-bar-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+.d-bar-label .lbl { font-size: 11px; font-weight: 600; color: var(--text2); }
+.d-bar-label .val { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; }
+.bar-track { height: 9px; background: var(--bg2); border-radius: 5px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 5px; transition: width .5s cubic-bezier(.4,0,.2,1); }
+.bf-n2 { background: linear-gradient(90deg, #e03131, #f76707); }
+.bf-n1 { background: linear-gradient(90deg, #f76707, #3b5bdb); }
+.bf-n  { background: linear-gradient(90deg, #3b5bdb, #0ca678); }
+.d-total { background: linear-gradient(135deg,#eef1ff,#e0f5ef); border: 1.5px solid #bac8ff; border-radius: 12px; padding: 16px; text-align: center; }
+.d-total-lbl { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin-bottom: 4px; }
+.d-total-num { font-size: 44px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--blue); letter-spacing: -2px; line-height: 1; }
+.d-total-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* TOP LIST */
+.top-item { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 1px solid #f0f2fc; cursor: pointer; transition: background .12s; -webkit-tap-highlight-color: transparent; }
+.top-item:hover { background: #f5f7ff; }
+.top-item:last-child { border-bottom: none; }
+.top-rank { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; width: 20px; text-align: center; color: var(--text4); }
+.top-rank.r1 { color: #f59f00; }
+.top-rank.r2 { color: #868e96; }
+.top-rank.r3 { color: #a0522d; }
+.top-name { flex: 1; font-size: 12px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-val { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 700; color: var(--teal); }
+
+/* DIST */
+.dist-body { padding: 14px 16px; }
+.dist-row { display: flex; align-items: center; gap: 8px; margin-bottom: 9px; }
+.dist-lbl { font-size: 11px; color: var(--text2); width: 76px; text-align: right; flex-shrink: 0; font-weight: 500; }
+.dist-track { flex: 1; height: 22px; background: var(--bg2); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
+.dist-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; transition: width .6s cubic-bezier(.4,0,.2,1); min-width: 0; }
+.d1 { background: linear-gradient(90deg,#2f9e44,#51cf66); }
+.d2 { background: linear-gradient(90deg,#1971c2,#4dabf7); }
+.d3 { background: linear-gradient(90deg,#e67700,#ffa94d); }
+.d4 { background: linear-gradient(90deg,#c92a2a,#ff6b6b); }
+.dist-cnt { font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: #fff; white-space: nowrap; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(26,31,54,0.55); z-index: 999; align-items: flex-end; justify-content: center; backdrop-filter: blur(6px); }
+.modal-overlay.open { display: flex; animation: fadeBg .2s ease; }
+@keyframes fadeBg { from { opacity:0; } to { opacity:1; } }
+.modal-box { background: var(--white); border-radius: 22px 22px 0 0; width: 100%; max-height: 88vh; overflow-y: auto; animation: slideUp .25s cubic-bezier(.4,0,.2,1); position: relative; }
+@keyframes slideUp { from { transform: translateY(60px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+.modal-handle { width: 44px; height: 5px; background: var(--border); border-radius: 3px; margin: 14px auto 0; }
+.modal-close-btn { position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; background: var(--bg2); border: 1.5px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text2); font-size: 16px; transition: all .14s; }
+.modal-close-btn:hover { background: var(--red-lt); border-color: var(--red); color: var(--red); }
+.modal-inner { padding: 8px 20px 28px; }
+
+.no-result { padding: 48px; text-align: center; color: var(--text3); font-size: 13px; }
+
+/* ── RESPONSIVE ─────────────────────────────── */
+@media (max-width: 1100px) {
+  .main-layout { grid-template-columns: 1fr; }
+  .detail-sidebar { display: none; }
+  .stats-grid { grid-template-columns: repeat(2,1fr); }
+}
+
+@media (max-width: 768px) {
+  .container { padding: 16px 14px 32px; }
+  .stats-grid { gap: 10px; }
+  .stat-card { padding: 14px 16px; }
+  .stat-value { font-size: 28px; }
+  .h-text h1 { font-size: 14px; }
+  .h-text p { display: none; }
+  td.td-jab, th:nth-child(3) { display: none; }
+}
+
+@media (max-width: 540px) {
+  .header { height: 56px; padding: 0 14px; gap: 10px; }
+  .h-logo { width: 34px; height: 34px; font-size: 17px; border-radius: 8px; }
+  .h-text h1 { font-size: 13px; }
+  .h-chip { padding: 4px 10px; font-size: 11px; }
+  .container { padding: 12px 10px 28px; }
+  .stats-grid { grid-template-columns: repeat(2,1fr); gap: 8px; }
+  .stat-card { padding: 12px 14px; border-radius: 12px; }
+  .stat-icon { width: 34px; height: 34px; font-size: 16px; margin-bottom: 8px; }
+  .stat-value { font-size: 24px; }
+  .stat-label { font-size: 9px; }
+  .stat-sub { font-size: 10px; }
+  /* Cards instead of table */
+  .table-scroll { display: none; }
+  .mobile-cards { display: block; }
+  /* Controls */
+  .controls { padding: 10px 12px; }
+  .search-box { min-width: 100%; order: 0; }
+  .sort-btn { flex: 1; justify-content: center; padding: 10px 6px; font-size: 11px; }
+  .panel-head { padding: 12px 14px; }
+  .panel-head h2 { font-size: 13px; }
+  .pagination { padding: 10px 12px; justify-content: center; }
+  .pg-info { width: 100%; text-align: center; }
+  .pg-btn { min-width: 38px; min-height: 38px; font-size: 12px; }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .sort-btn { min-height: 44px; }
+  .pg-btn { min-height: 42px; min-width: 42px; }
+  .top-item { min-height: 52px; }
+  .mc { padding: 16px 14px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="h-logo">🏛️</div>
+  <div class="h-text">
+    <h1>Dashboard Saldo Cuti Tahunan</h1>
+    <p>Inspektorat Kabupaten Bojonegoro – Tahun 2026</p>
+  </div>
+  <div class="h-chip">95 Pegawai</div>
+</header>
+
+<!-- MODAL mobile -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeBg(event)">
+  <div class="modal-box">
+    <div class="modal-handle"></div>
+    <button class="modal-close-btn" onclick="closeModal()">✕</button>
+    <div class="modal-inner" id="modalInner"></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat-card s-blue" data-icon="📋">
+      <div class="stat-icon">📋</div>
+      <div class="stat-label">Total Sisa Cuti</div>
+      <div class="stat-value" id="sTotalAll">—</div>
+      <div class="stat-sub">hari keseluruhan</div>
+    </div>
+    <div class="stat-card s-teal" data-icon="📊">
+      <div class="stat-icon">📊</div>
+      <div class="stat-label">Rata-rata / Pegawai</div>
+      <div class="stat-value" id="sAvg">—</div>
+      <div class="stat-sub">hari rata-rata</div>
+    </div>
+    <div class="stat-card s-orange" data-icon="🏅">
+      <div class="stat-icon">🏅</div>
+      <div class="stat-label">Cuti Penuh (24 hari)</div>
+      <div class="stat-value" id="sFull">—</div>
+      <div class="stat-sub">pegawai</div>
+    </div>
+    <div class="stat-card s-red" data-icon="⚠️">
+      <div class="stat-icon">⚠️</div>
+      <div class="stat-label">Saldo Nol</div>
+      <div class="stat-value" id="sZero">—</div>
+      <div class="stat-sub">pegawai</div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main-layout">
+
+    <!-- TABLE PANEL -->
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-icon">👥</div>
+          <h2>Daftar Pegawai</h2>
+          <span class="count-chip" id="countChip">95</span>
+        </div>
+        <div class="controls">
+          <div class="search-box">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="Cari nama, jabatan, atau NIP…">
+          </div>
+          <button class="sort-btn" id="sNama" onclick="sortBy('NAMA')">Nama ↕</button>
+          <button class="sort-btn" id="sTotal" onclick="sortBy('TOTAL')">Total ↕</button>
+          <button class="sort-btn" id="sN" onclick="sortBy('N')">N ↕</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th class="td-no">#</th>
+                <th>Nama Pegawai</th>
+                <th class="td-jab">Jabatan</th>
+                <th style="text-align:center">N-2<br><span style="font-weight:400;color:var(--text4);font-size:9px">2024</span></th>
+                <th style="text-align:center">N-1<br><span style="font-weight:400;color:var(--text4);font-size:9px">2025</span></th>
+                <th style="text-align:center">N<br><span style="font-weight:400;color:var(--text4);font-size:9px">2026</span></th>
+                <th style="text-align:center">Total</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+          <div id="noResult" class="no-result" style="display:none">Tidak ada data ditemukan.</div>
+        </div>
+        <div class="mobile-cards" id="mobileCards"></div>
+        <div class="pagination">
+          <div class="pg-info" id="pgInfo"></div>
+          <div class="pg-btns" id="pgBtns"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="detail-sidebar">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-icon">📋</div>
+          <h2>Detail Pegawai</h2>
+        </div>
+        <div id="detailContent">
+          <div class="detail-empty">
+            <div class="de-icon">👆</div>
+            <p>Klik nama pegawai<br>untuk melihat detail saldo cuti</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-icon">📊</div>
+          <h2>Distribusi Saldo</h2>
+        </div>
+        <div class="dist-body" id="distBody"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div class="ph-icon">🏆</div>
+          <h2>Saldo Tertinggi</h2>
+        </div>
+        <div id="topList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [{"NO":1,"NAMA":"ACHMAD GUNAWAN FERDIANSYAH., S.STP.","NIP":"19780624 199701 1 001","JABATAN":"Inspektur","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":2,"NAMA":"DIDIT SUGIARTO, S.STP.","NIP":"19780320 199701 1 001","JABATAN":"Sekretaris","N2":6,"N1":6,"N":11,"TOTAL":23},{"NO":3,"NAMA":"MOCHAMMAD HAMDANI, S.T., M.M.","NIP":"19750907 200312 1 007","JABATAN":"Inspektur Pembantu Wilayah I","N2":4,"N1":0,"N":12,"TOTAL":16},{"NO":4,"NAMA":"ARNASZ SETYAWAN, S.T.","NIP":"19740813 200112 1 004","JABATAN":"Inspektur Pembantu Wilayah II","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":5,"NAMA":"JONI AGUS HANDOKO, S.E., M.M.","NIP":"19760624 200312 1 004","JABATAN":"Inspektur Pembantu Wilayah III","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":6,"NAMA":"RAHMAT JUNAIDI, S.KM, M.Kes, MPH.","NIP":"19730601 199303 1 004","JABATAN":"Inspektur Pembantu Bidang Pencegahan Tipikor","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":7,"NAMA":"HENING ANITASARI, S.E.","NIP":"19771216 200112 2 002","JABATAN":"Kasubag Umum dan Kepegawaian","N2":6,"N1":6,"N":11,"TOTAL":23},{"NO":8,"NAMA":"ADITYA WIDYANTO, S.E., M.M.","NIP":"19870706 201101 1 010","JABATAN":"Analis Anggaran Ahli Muda","N2":6,"N1":1,"N":10,"TOTAL":17},{"NO":9,"NAMA":"TEGUH PRIHANDONO, Ak.,M.M.","NIP":"19660626 198703 1 001","JABATAN":"Auditor Madya","N2":6,"N1":2,"N":9,"TOTAL":17},{"NO":10,"NAMA":"ETIK SARIYANTI, S.E.","NIP":"19741009 200312 2 006","JABATAN":"Auditor Madya","N2":6,"N1":6,"N":10,"TOTAL":22},{"NO":11,"NAMA":"IMAM WAHYUDI, S.E., M.M.","NIP":"19740715 200312 1 005","JABATAN":"Auditor Madya","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":12,"NAMA":"ARIF HENDRA SUSANTO, S.Sos., M.M.","NIP":"19730316 199903 1 002","JABATAN":"Auditor Madya","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":13,"NAMA":"HAFIDHIN RAHMAWAN, S.E., M.M.","NIP":"19841130 200903 1 004","JABATAN":"Auditor Madya","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":14,"NAMA":"DIDIK SUPRIYADI, S.K.M., M.M.","NIP":"19750208 200604 1 015","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":15,"NAMA":"SIGIT GUNAWAN, S.E., M.M.","NIP":"19750605 200903 1 002","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":16,"NAMA":"ATHWAR ASHAR, S.E.","NIP":"19840107 201503 1 001","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":10,"TOTAL":22},{"NO":17,"NAMA":"DEWI RETNO INDRIANI, S.E.","NIP":"19870812 201101 2 021","JABATAN":"Auditor Muda","N2":0,"N1":6,"N":12,"TOTAL":18},{"NO":18,"NAMA":"IKE RIZKY AMALIA, S.E.","NIP":"19870920 201101 2 016","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":19,"NAMA":"ERWIN ANDRIANSYAH, S.E.","NIP":"19750522 201001 1 001","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":20,"NAMA":"TOMY WAHYU SETIAWAN, S.E.","NIP":"19740303 200604 1 011","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":21,"NAMA":"SUGENG WAHYU UTOMO, S.H.","NIP":"19830122 201101 1 001","JABATAN":"Auditor Muda","N2":3,"N1":6,"N":7,"TOTAL":16},{"NO":22,"NAMA":"ADITYA WIDODO, S.E.","NIP":"19841226 200903 1 004","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":23,"NAMA":"NINING KISMOYOWATI, S.E.","NIP":"19780511 200312 2 005","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":9,"TOTAL":21},{"NO":24,"NAMA":"LUQMAN EFFENDY, S.E.","NIP":"19850420 201503 1 001","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":25,"NAMA":"M. ARBAI HADI SUSANTO, S.E., M.M.","NIP":"19840520 200501 1 005","JABATAN":"Auditor Muda","N2":3,"N1":6,"N":9,"TOTAL":18},{"NO":26,"NAMA":"PUTRI JUNIANTI, S.Sos, M.M.","NIP":"19840615 200604 2 014","JABATAN":"Auditor Muda","N2":6,"N1":3,"N":12,"TOTAL":21},{"NO":27,"NAMA":"BUDI ISMANTO, S.T.","NIP":"19850408 200501 1 001","JABATAN":"Auditor Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":28,"NAMA":"SUSANTI, S.E.","NIP":"19790715 201406 2 003","JABATAN":"Auditor Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":29,"NAMA":"RIZKY PRAMUDYA, S.E.","NIP":"19870109 201903 1 002","JABATAN":"Auditor Pertama","N2":6,"N1":6,"N":11,"TOTAL":23},{"NO":30,"NAMA":"NOER AZIZAH FITRIYANTI, S.H., M.M.","NIP":"19900503 201903 2 006","JABATAN":"Auditor Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":31,"NAMA":"SITI MAMLU'ATUN NI'MAH, S.H.","NIP":"19890626 202204 2 001","JABATAN":"Auditor Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":32,"NAMA":"IZZATI RAHMA NURFITRIA, S.A.","NIP":"19980709 202204 2 001","JABATAN":"Auditor Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":33,"NAMA":"RATNA DIAN NAUVALIA, S.A.","NIP":"19960423 202204 2 002","JABATAN":"Auditor Pertama","N2":6,"N1":6,"N":9,"TOTAL":21},{"NO":34,"NAMA":"DWI ILHAM SETYAWAN. S.H.","NIP":"19920708 202204 1 001","JABATAN":"Auditor Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":35,"NAMA":"AHMAD SHOLIHUL HADI, S.E","NIP":"19950323 202204 1 001","JABATAN":"Auditor Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":36,"NAMA":"ALFIAN FIKRI DWI NIZARI, S.A.","NIP":"19921126 202204 1 001","JABATAN":"Auditor Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":37,"NAMA":"SEPHIA AYU PERMATASARI, S.Ak.","NIP":"20010228 202504 2 008","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":38,"NAMA":"HANI NUR ADNIN, S.A.P.","NIP":"20010808 202504 2 007","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":39,"NAMA":"ELENTYA NOVIANTIKA SATWARA, S.E.","NIP":"20001103 202504 2 006","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":40,"NAMA":"WIGATI LUHURING BUDI, S.Tr.Ak.","NIP":"20001218 202504 2 011","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":41,"NAMA":"DWI KURNIA, S.E.","NIP":"19960324 202504 2 003","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":42,"NAMA":"ADITHYA PURWA NAGARA, S.E.","NIP":"19990623 202504 1 004","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":43,"NAMA":"NISA SAFA'ATIN, S.A.P","NIP":"20000723 202504 2 011","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":44,"NAMA":"FEBRIAN GITYA CAHYA PRATAMA, S.A.","NIP":"19970217 202504 1 005","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":45,"NAMA":"NUR INDAH SARI, S.Tr.Ak.","NIP":"20000421 202504 2 008","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":46,"NAMA":"CAHAYATIKA BUDI UTAMI, S.H.","NIP":"19980416 202504 2 007","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":47,"NAMA":"JULIA HANDAYANI, S.Tr.Ak.","NIP":"19990729 202504 2 005","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":48,"NAMA":"NADIA SUKMAWATI, S.A.P","NIP":"20000618 202504 2 005","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":49,"NAMA":"INTAN KHUSNARIA ROFIQOH, S.A.","NIP":"19980617 202504 2 008","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":50,"NAMA":"MUHAMMAD ZACKY ABDALLA, S.AP.","NIP":"19941110 202504 1 002","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":51,"NAMA":"MAYANG ARDINA, S.E.","NIP":"20010118 202504 2 006","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":52,"NAMA":"A'AD RIZAL FAUZI, S.E.","NIP":"19980428 202504 1 002","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":53,"NAMA":"NURUL QOIRIAWATI, S.Ak.","NIP":"19971014 202504 2 010","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":54,"NAMA":"AGATHA SANTI KURNIASARI, S.E.","NIP":"20000325 202504 2 007","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":55,"NAMA":"NIA ARYANTI, S.E.","NIP":"19950128 202504 2 005","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":56,"NAMA":"BAGUS HENDY SUARDANA, S.AP.","NIP":"19920901 202504 1 003","JABATAN":"Auditor Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":57,"NAMA":"VEBRILDA AYU AURELLIA, A.Md.Ak.","NIP":"20000130 202202 2 001","JABATAN":"Auditor Terampil","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":58,"NAMA":"MUHAMMAD HAFIDZ FAHREZI, A.Md.Ak.","NIP":"20000604 202408 1 001","JABATAN":"Auditor Terampil","N2":0,"N1":5,"N":8,"TOTAL":13},{"NO":59,"NAMA":"TAPTAP WAHYU DAMARA, A.Md.Ak.","NIP":"20010501 202408 1 001","JABATAN":"Auditor Terampil","N2":0,"N1":4,"N":8,"TOTAL":12},{"NO":60,"NAMA":"SRI ANDAYANI, S.Kom., M.M.","NIP":"19740317 200112 2 004","JABATAN":"PPUPD Ahli Muda","N2":6,"N1":6,"N":9,"TOTAL":21},{"NO":61,"NAMA":"YULIA KHARISMANITA, S.STP., M.M.","NIP":"19850723 200312 2 001","JABATAN":"PPUPD Ahli Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":62,"NAMA":"ALVIA DWI CAHYANINGTYAS, S.T., M.M.","NIP":"19760504 201001 2 002","JABATAN":"PPUPD Ahli Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":63,"NAMA":"NOVIA DWIYANAWATI, S.Sos.","NIP":"19911120 201503 2 001","JABATAN":"PPUPD Ahli Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":64,"NAMA":"DWI KURNIAWATI, S.Sos.","NIP":"19830820 200112 2 002","JABATAN":"PPUPD Ahli Muda","N2":6,"N1":2,"N":11,"TOTAL":19},{"NO":65,"NAMA":"SUTRISNIAWATI, S.Sos.","NIP":"19871104 200604 2 003","JABATAN":"PPUPD Ahli Muda","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":66,"NAMA":"FAIZAHTUR ROHMIAH, S.T.","NIP":"19790726 201101 2 003","JABATAN":"PPUPD Ahli Pertama","N2":5,"N1":0,"N":12,"TOTAL":17},{"NO":67,"NAMA":"YOYADA, S.E.","NIP":"19830415 201503 1 001","JABATAN":"PPUPD Ahli Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":68,"NAMA":"SITI SRI UNARTI, S.STP.","NIP":"19970927 201908 2 001","JABATAN":"PPUPD Ahli Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":69,"NAMA":"ROMADI, S.Pd., S.T.","NIP":"19840627 201503 1 001","JABATAN":"PPUPD Ahli Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":70,"NAMA":"RAHMAD FIRDANSYAH, S.Tr.IP.","NIP":"20000628 202308 1 001","JABATAN":"PPUPD Ahli Pertama","N2":6,"N1":2,"N":9,"TOTAL":17},{"NO":71,"NAMA":"FIRNANDA WIRAYUDHA, S.Tr.IP.","NIP":"20011019 202409 1 002","JABATAN":"PPUPD Ahli Pertama","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":72,"NAMA":"RIFATUL LAILIYAH, S.E.","NIP":"19911122 202504 2 002","JABATAN":"PPUPD Ahli Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":73,"NAMA":"NURUL AFIFAH, S.Ak.","NIP":"19991014 202504 2 007","JABATAN":"PPUPD Ahli Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":74,"NAMA":"SITI MUNIFATUR ROFIFAH, S.Ak.","NIP":"19971108 202504 2 004","JABATAN":"PPUPD Ahli Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":75,"NAMA":"RYCO IMAM SYARIFUDDIN, S.I.P.","NIP":"19971122 202504 1 004","JABATAN":"PPUPD Ahli Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":76,"NAMA":"MILKA MARTHA AGUSTA, S.E.","NIP":"19920822 202504 2 005","JABATAN":"PPUPD Ahli Pertama","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":77,"NAMA":"NUNIK NURYANASARI, S.E.","NIP":"19840627 201402 2 001","JABATAN":"Penelaah Teknis Kebijakan","N2":0,"N1":6,"N":9,"TOTAL":15},{"NO":78,"NAMA":"YOESEF ELLYABRAHAM, S.H., M.M.","NIP":"19850828 200312 1 007","JABATAN":"Bendahara","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":79,"NAMA":"SYAIFUL AMIN, S.H.","NIP":"19820825 201001 1 002","JABATAN":"Analis Layanan Umum","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":80,"NAMA":"UBAID IS NUR ROSYID PRASETYO, S.Tr.IP.","NIP":"20000620 202208 1 002","JABATAN":"Analis Data dan Informasi","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":81,"NAMA":"MOCHAMAD KHIRZAENI ILYASA, S.Kom.","NIP":"19991003 202504 1 004","JABATAN":"Penata Kelola Sistem dan TI","N2":0,"N1":0,"N":0,"TOTAL":0},{"NO":82,"NAMA":"GALANG PUTRA PRATAMA, A.Md.A.Pj.","NIP":"19990806 202202 1 001","JABATAN":"Pengelola Data","N2":6,"N1":6,"N":12,"TOTAL":24},{"NO":83,"NAMA":"AHMAD FATWA AL-AMIN, A.Md.A.Pj.","NIP":"20000711 202202 1 001","JABATAN":"Pengelola Data","N2":6,"N1":4,"N":9,"TOTAL":19},{"NO":84,"NAMA":"MUHAMMAD FADHIL MUKTAZ, A.Md.A.Pj.","NIP":"20010621 202202 1 001","JABATAN":"Pengelola Data","N2":4,"N1":2,"N":12,"TOTAL":18},{"NO":85,"NAMA":"ANDHINI SALSABILA FAUZIYAH, A.Md.Ak.","NIP":"20000726 202202 2 001","JABATAN":"Pengelola Data","N2":6,"N1":2,"N":9,"TOTAL":17},{"NO":86,"NAMA":"MUHAMMAD FIKRI PRATAMA, A.Md.A.Pj.","NIP":"20000112 202202 1 001","JABATAN":"Pengelola Program dan Laporan","N2":1,"N1":4,"N":9,"TOTAL":14},{"NO":87,"NAMA":"MUHAMMAD ALFIN NURFALAH, A.Md.A.Pj.","NIP":"20001013 202202 1 001","JABATAN":"Pengelola Program dan Laporan","N2":6,"N1":6,"N":8,"TOTAL":20},{"NO":88,"NAMA":"SEPTIAN HARIS NUGROHO, S.H.","NIP":"19830911 202521 1 005","JABATAN":"Penata Layanan Operasional","N2":0,"N1":0,"N":12,"TOTAL":12},{"NO":89,"NAMA":"FANDI SETYA HARIANTO, S.Sos.","NIP":"19821117 202521 1 014","JABATAN":"Penata Layanan Operasional","N2":0,"N1":0,"N":12,"TOTAL":12},{"NO":90,"NAMA":"TONY WIDIANTO WIBAWA, A.Md.Par","NIP":"19770502 202521 1 012","JABATAN":"Pengelola Layanan Operasional","N2":0,"N1":0,"N":12,"TOTAL":12},{"NO":91,"NAMA":"TEGUH SULISTYONO","NIP":"19790206 202521 1 004","JABATAN":"Pengadministrasi Perkantoran","N2":0,"N1":0,"N":12,"TOTAL":12},{"NO":92,"NAMA":"S U R Y A N T O","NIP":"19830830 202521 1 006","JABATAN":"Pengadministrasi Perkantoran","N2":0,"N1":0,"N":12,"TOTAL":12},{"NO":93,"NAMA":"JOKO PURWANTO","NIP":"19850208 202521 1 004","JABATAN":"Pengadministrasi Perkantoran","N2":0,"N1":0,"N":12,"TOTAL":12},{"NO":94,"NAMA":"IRFAN ADITIYA","NIP":"20000420 202521 1 003","JABATAN":"Pengelola Umum Operasional","N2":0,"N1":0,"N":12,"TOTAL":12},{"NO":95,"NAMA":"FATIKHARIZZA AULIA","NIP":"-","JABATAN":"Tenaga Administrasi Kantor","N2":0,"N1":0,"N":0,"TOTAL":0}];
+
+let filtered=[...DATA], sortField=null, sortAsc=true, currentPage=1, selectedIdx=null;
+const PER_PAGE=20;
+
+function pc(v,max){if(v===0)return'p-zero';const r=v/max;return r>=1?'p-full':r>=.5?'p-mid':'p-low';}
+function tc(t){if(t>=20)return'tp-high';if(t>=12)return'tp-mid';if(t>0)return'tp-low';return'tp-zero';}
+function mvc(v,max){if(v===0)return'c-dim';const r=v/max;return r>=1?'c-teal':r>=.5?'c-orange':'c-red';}
+function isMobile(){return window.innerWidth<=540;}
+
+function renderStats(){
+  const tot=DATA.reduce((s,d)=>s+d.TOTAL,0);
+  document.getElementById('sTotalAll').textContent=tot.toLocaleString('id-ID');
+  document.getElementById('sAvg').textContent=Math.round(tot/DATA.length);
+  document.getElementById('sFull').textContent=DATA.filter(d=>d.TOTAL>=24).length;
+  document.getElementById('sZero').textContent=DATA.filter(d=>d.TOTAL===0).length;
+}
+
+function renderTable(){
+  const start=(currentPage-1)*PER_PAGE, page=filtered.slice(start,start+PER_PAGE);
+  const tbody=document.getElementById('tableBody'), nr=document.getElementById('noResult');
+  nr.style.display=filtered.length===0?'block':'none';
+  tbody.innerHTML=page.map(d=>{
+    const i=DATA.indexOf(d);
+    return`<tr onclick="sel(${i})" class="${selectedIdx===i?'sel':''}">
+      <td class="td-no">${d.NO}</td>
+      <td class="td-name">${d.NAMA}</td>
+      <td class="td-jab" title="${d.JABATAN}">${d.JABATAN}</td>
+      <td class="td-num"><span class="pill ${pc(d.N2,6)}">${d.N2}</span></td>
+      <td class="td-num"><span class="pill ${pc(d.N1,6)}">${d.N1}</span></td>
+      <td class="td-num"><span class="pill ${pc(d.N,12)}">${d.N}</span></td>
+      <td class="td-num"><span class="total-pill ${tc(d.TOTAL)}">${d.TOTAL}</span></td>
+    </tr>`;
+  }).join('');
+  renderCards(page);
+  renderPagination(start);
+  document.getElementById('countChip').textContent=filtered.length;
+}
+
+function renderCards(page){
+  document.getElementById('mobileCards').innerHTML=page.map(d=>{
+    const i=DATA.indexOf(d);
+    return`<div class="mc${selectedIdx===i?' sel':''}" onclick="sel(${i})">
+      <div class="mc-row1"><div class="mc-name">${d.NAMA}</div><span class="total-pill ${tc(d.TOTAL)}">${d.TOTAL}</span></div>
+      <div class="mc-jab">${d.JABATAN}</div>
+      <div class="mc-pills">
+        <div class="mc-pill-item"><span class="mc-pill-lbl">N-2 (2024)</span><span class="mc-pill-val ${mvc(d.N2,6)}">${d.N2}</span></div>
+        <div class="mc-pill-item"><span class="mc-pill-lbl">N-1 (2025)</span><span class="mc-pill-val ${mvc(d.N1,6)}">${d.N1}</span></div>
+        <div class="mc-pill-item"><span class="mc-pill-lbl">N (2026)</span><span class="mc-pill-val ${mvc(d.N,12)}">${d.N}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPagination(start){
+  const tot=filtered.length, tp=Math.ceil(tot/PER_PAGE);
+  document.getElementById('pgInfo').textContent=`${start+1}–${Math.min(start+PER_PAGE,tot)} dari ${tot}`;
+  let pages=[];
+  for(let p=1;p<=tp;p++){
+    if(p===1||p===tp||Math.abs(p-currentPage)<=1)pages.push(p);
+    else if(pages[pages.length-1]!=='…')pages.push('…');
+  }
+  let h=`<button class="pg-btn" onclick="goP(${currentPage-1})" ${currentPage===1?'disabled':''}>←</button>`;
+  pages.forEach(p=>{
+    if(p==='…')h+=`<button class="pg-btn" disabled>…</button>`;
+    else h+=`<button class="pg-btn${p===currentPage?' active':''}" onclick="goP(${p})">${p}</button>`;
+  });
+  h+=`<button class="pg-btn" onclick="goP(${currentPage+1})" ${currentPage===tp?'disabled':''}>→</button>`;
+  document.getElementById('pgBtns').innerHTML=h;
+}
+
+function goP(p){const m=Math.ceil(filtered.length/PER_PAGE);if(p<1||p>m)return;currentPage=p;renderTable();}
+
+function sel(idx){
+  selectedIdx=idx; renderTable();
+  const d=DATA[idx];
+  if(isMobile())openModal(d); else renderDetail(d);
+}
+
+function buildDetail(d){
+  const p2=d.N2/6*100,p1=d.N1/6*100,pn=d.N/12*100;
+  return`<div class="detail-body">
+    <div class="d-name">${d.NAMA}</div>
+    <div class="d-nip">NIP: ${d.NIP}</div>
+    <div class="d-jab">${d.JABATAN}</div>
+    <div class="d-bars">
+      <div><div class="d-bar-label"><span class="lbl">Sisa Cuti N-2 (2024)</span><span class="val" style="color:var(--orange)">${d.N2}/6 hari</span></div><div class="bar-track"><div class="bar-fill bf-n2" style="width:${p2}%"></div></div></div>
+      <div><div class="d-bar-label"><span class="lbl">Sisa Cuti N-1 (2025)</span><span class="val" style="color:var(--blue)">${d.N1}/6 hari</span></div><div class="bar-track"><div class="bar-fill bf-n1" style="width:${p1}%"></div></div></div>
+      <div><div class="d-bar-label"><span class="lbl">Sisa Cuti N (2026)</span><span class="val" style="color:var(--teal)">${d.N}/12 hari</span></div><div class="bar-track"><div class="bar-fill bf-n" style="width:${pn}%"></div></div></div>
+    </div>
+    <div class="d-total">
+      <div class="d-total-lbl">Total Sisa Cuti</div>
+      <div class="d-total-num">${d.TOTAL}</div>
+      <div class="d-total-sub">dari 24 hari (${Math.round(d.TOTAL/24*100)}%)</div>
+    </div>
+  </div>`;
+}
+
+function renderDetail(d){document.getElementById('detailContent').innerHTML=buildDetail(d);}
+function openModal(d){document.getElementById('modalInner').innerHTML=buildDetail(d);document.getElementById('modalOverlay').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');document.body.style.overflow='';}
+function closeBg(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+
+function sortBy(f){
+  if(sortField===f)sortAsc=!sortAsc; else{sortField=f;sortAsc=true;}
+  document.querySelectorAll('.sort-btn').forEach(b=>b.classList.remove('active'));
+  const m={NAMA:'sNama',TOTAL:'sTotal',N:'sN'};
+  if(m[f])document.getElementById(m[f])?.classList.add('active');
+  filtered.sort((a,b)=>{let va=a[f],vb=b[f];if(typeof va==='string'){va=va.toLowerCase();vb=vb.toLowerCase();}return va<vb?(sortAsc?-1:1):va>vb?(sortAsc?1:-1):0;});
+  currentPage=1;renderTable();
+}
+
+document.getElementById('searchInput').addEventListener('input',function(){
+  const q=this.value.toLowerCase().trim();
+  filtered=DATA.filter(d=>d.NAMA.toLowerCase().includes(q)||d.JABATAN.toLowerCase().includes(q)||d.NIP.includes(q));
+  currentPage=1;renderTable();
+});
+
+function renderTopList(){
+  const top=[...DATA].sort((a,b)=>b.TOTAL-a.TOTAL).slice(0,10);
+  document.getElementById('topList').innerHTML=top.map((d,i)=>{
+    const rc=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    return`<div class="top-item" onclick="sel(${DATA.indexOf(d)})">
+      <span class="top-rank ${rc}">${i+1}</span>
+      <span class="top-name">${d.NAMA}</span>
+      <span class="top-val">${d.TOTAL}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderDist(){
+  const ranges=[
+    {lbl:'20–24 hari',min:20,max:24,cls:'d1'},
+    {lbl:'13–19 hari',min:13,max:19,cls:'d2'},
+    {lbl:'1–12 hari', min:1, max:12,cls:'d3'},
+    {lbl:'0 hari',    min:0, max:0, cls:'d4'},
+  ];
+  document.getElementById('distBody').innerHTML=ranges.map(r=>{
+    const cnt=DATA.filter(d=>d.TOTAL>=r.min&&d.TOTAL<=r.max).length;
+    const pct=cnt/DATA.length*100;
+    return`<div class="dist-row">
+      <span class="dist-lbl">${r.lbl}</span>
+      <div class="dist-track"><div class="dist-fill ${r.cls}" style="width:${pct}%">${cnt>0?`<span class="dist-cnt">${cnt}</span>`:''}</div></div>
+    </div>`;
+  }).join('');
+}
+
+renderStats(); renderTable(); renderTopList(); renderDist();
+</script>
+</body>
+</html>
